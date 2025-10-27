@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tier List Maker</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+      };
+    </script>
+
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useRef, useEffect } = React;
+
+      {
+        /* --- PERUBAHAN: Ikon baru untuk Sun (Matahari) & Moon (Bulan) --- */
+      }
+      const Sun = ({ size = 24 }) => (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+      );
+      const Moon = ({ size = 24 }) => (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      );
+
+      // Ikon-ikon SVG lainnya
+      const Pencil = ({ size = 20 }) => (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {" "}
+          <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>{" "}
+        </svg>
+      );
+      const MoreVertical = ({ size = 24 }) => (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {" "}
+          <circle cx="12" cy="12" r="1"></circle>{" "}
+          <circle cx="12" cy="5" r="1"></circle>{" "}
+          <circle cx="12" cy="19" r="1"></circle>{" "}
+        </svg>
+      );
+      const Trash2 = ({ size = 20 }) => (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {" "}
+          <polyline points="3 6 5 6 21 6"></polyline>{" "}
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>{" "}
+          <line x1="10" y1="11" x2="10" y2="17"></line>{" "}
+          <line x1="14" y1="11" x2="14" y2="17"></line>{" "}
+        </svg>
+      );
+      const Upload = ({ size = 20 }) => (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {" "}
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>{" "}
+          <polyline points="17 8 12 3 7 8"></polyline>{" "}
+          <line x1="12" y1="3" x2="12" y2="15"></line>{" "}
+        </svg>
+      );
+      const Plus = ({ size = 20 }) => (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {" "}
+          <line x1="12" y1="5" x2="12" y2="19"></line>{" "}
+          <line x1="5" y1="12" x2="19" y2="12"></line>{" "}
+        </svg>
+      );
+      const GripVertical = ({ size = 24 }) => (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {" "}
+          <circle cx="9" cy="12" r="1"></circle>{" "}
+          <circle cx="9" cy="5" r="1"></circle>{" "}
+          <circle cx="9" cy="19" r="1"></circle>{" "}
+          <circle cx="15" cy="12" r="1"></circle>{" "}
+          <circle cx="15" cy="5" r="1"></circle>{" "}
+          <circle cx="15" cy="19" r="1"></circle>{" "}
+        </svg>
+      );
+
+      function TierListMaker() {
+        const [tiers, setTiers] = useState([
+          { id: 1, label: "S", color: "#ff7f7f", items: [] },
+          { id: 2, label: "A", color: "#ffbf7f", items: [] },
+          { id: 3, label: "B", color: "#ffdf7f", items: [] },
+          { id: 4, label: "C", color: "#ffff7f", items: [] },
+          { id: 5, label: "D", color: "#bfff7f", items: [] },
+          { id: 6, label: "F", color: "#7fbfff", items: [] },
+        ]);
+
+        const [unrankedItems, setUnrankedItems] = useState([]);
+        const [draggedItem, setDraggedItem] = useState(null);
+        const [draggedFrom, setDraggedFrom] = useState(null);
+        const fileInputRef = useRef(null);
+        const [isMenuOpen, setIsMenuOpen] = useState(false);
+        const menuRef = useRef(null);
+
+        {
+          /* --- PERUBAHAN: State & Fungsi untuk Theme --- */
+        }
+        const [theme, setTheme] = useState("dark");
+
+        const toggleTheme = () => {
+          setTheme(theme === "dark" ? "light" : "dark");
+        };
+
+        useEffect(() => {
+          // Terapkan class 'dark' ke elemen <html>
+          const root = document.documentElement;
+          if (theme === "light") {
+            root.classList.remove("dark");
+          } else {
+            root.classList.add("dark");
+          }
+        }, [theme]);
+        {
+          /* --- AKHIR PERUBAHAN THEME --- */
+        }
+
+        useEffect(() => {
+          function handleClickOutside(event) {
+            if (menuRef.current && !menuRef.current.contains(event.target)) {
+              setIsMenuOpen(false);
+            }
+          }
+          document.addEventListener("mousedown", handleClickOutside);
+          return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+          };
+        }, [menuRef]);
+
+        // ... (Semua fungsi handle... , update... , delete... , addNew... , clearAll... tetap sama) ...
+        const handleImageUpload = (e) => {
+          const files = Array.from(e.target.files);
+          files.forEach((file) => {
+            if (file.type.startsWith("image/")) {
+              const reader = new FileReader();
+              reader.onload = (event) => {
+                const newItem = {
+                  id: Date.now() + Math.random(),
+                  imageUrl: event.target.result,
+                };
+                setUnrankedItems((prev) => [...prev, newItem]);
+              };
+              reader.readAsDataURL(file);
+            }
+          });
+        };
+        const handleDragStart = (item, fromTierId) => {
+          setDraggedItem(item);
+          setDraggedFrom(fromTierId);
+        };
+        const handleDragOver = (e) => {
+          e.preventDefault();
+        };
+        const handleDrop = (tierId) => {
+          if (!draggedItem) return;
+          if (draggedFrom === "unranked") {
+            setUnrankedItems((prev) =>
+              prev.filter((item) => item.id !== draggedItem.id)
+            );
+          } else {
+            setTiers((prev) =>
+              prev.map((tier) => {
+                if (tier.id === draggedFrom) {
+                  return {
+                    ...tier,
+                    items: tier.items.filter(
+                      (item) => item.id !== draggedItem.id
+                    ),
+                  };
+                }
+                return tier;
+              })
+            );
+          }
+          if (tierId === "unranked") {
+            setUnrankedItems((prev) => [...prev, draggedItem]);
+          } else {
+            setTiers((prev) =>
+              prev.map((tier) => {
+                if (tier.id === tierId) {
+                  return { ...tier, items: [...tier.items, draggedItem] };
+                }
+                return tier;
+              })
+            );
+          }
+          setDraggedItem(null);
+          setDraggedFrom(null);
+        };
+        const updateTierLabel = (tierId, newLabel) => {
+          setTiers((prev) =>
+            prev.map((tier) =>
+              tier.id === tierId ? { ...tier, label: newLabel } : tier
+            )
+          );
+        };
+        const updateTierColor = (tierId, newColor) => {
+          setTiers((prev) =>
+            prev.map((tier) =>
+              tier.id === tierId ? { ...tier, color: newColor } : tier
+            )
+          );
+        };
+        const addNewTier = () => {
+          const newTier = {
+            id: Date.now(),
+            label: "New",
+            color: "#cccccc",
+            items: [],
+          };
+          setTiers((prev) => [...prev, newTier]);
+        };
+        const deleteTier = (tierId) => {
+          const tier = tiers.find((t) => t.id === tierId);
+          if (tier.items.length > 0) {
+            setUnrankedItems((prev) => [...prev, ...tier.items]);
+          }
+          setTiers((prev) => prev.filter((t) => t.id !== tierId));
+        };
+        const deleteItem = (itemId, fromTierId) => {
+          if (fromTierId === "unranked") {
+            setUnrankedItems((prev) =>
+              prev.filter((item) => item.id !== itemId)
+            );
+          } else {
+            setTiers((prev) =>
+              prev.map((tier) => {
+                if (tier.id === fromTierId) {
+                  return {
+                    ...tier,
+                    items: tier.items.filter((item) => item.id !== itemId),
+                  };
+                }
+                return tier;
+              })
+            );
+          }
+        };
+        const clearAll = () => {
+          if (
+            window.confirm(
+              "Hapus semua item? Tindakan ini tidak bisa dibatalkan."
+            )
+          ) {
+            setTiers((prev) => prev.map((tier) => ({ ...tier, items: [] })));
+            setUnrankedItems([]);
+          }
+        };
+        // ... (Akhir dari fungsi-fungsi) ...
+
+        return (
+          <div className="min-h-screen p-8 transition-colors duration-300 bg-gradient-to-br from-slate-100 via-purple-200 to-slate-100 dark:from-slate-900 dark:via-purple-900 dark:to-slate-900">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleImageUpload}
+              className="hidden"
+            />
+
+            {/* --- PERUBAHAN: Tombol Theme Toggle di Kiri Atas --- */}
+            <button
+              onClick={toggleTheme}
+              className="absolute top-8 left-8 z-20 p-2 rounded-full transition-colors text-purple-700 hover:text-black hover:bg-black/10 dark:text-purple-200 dark:hover:text-white dark:hover:bg-white/10"
+            >
+              {theme === "dark" ? <Sun size={24} /> : <Moon size={24} />}
+            </button>
+
+            <div className="max-w-7xl mx-auto">
+              <div className="text-center mb-8">
+                {/* --- PERUBAHAN: `gap-3` diubah jadi `gap-4` --- */}
+                <div className="flex justify-center items-center gap-4 relative">
+                  <h1 className="text-5xl font-bold text-slate-900 dark:text-white">
+                    TIERLIST RANGKING BY CEGE
+                  </h1>
+
+                  <div
+                    className="relative inline-block text-left"
+                    ref={menuRef}
+                  >
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => setIsMenuOpen(!isMenuOpen)}
+                        className="transition-colors p-2 rounded-full text-purple-700 hover:text-black hover:bg-black/10 dark:text-purple-200 dark:hover:text-white dark:hover:bg-white/10"
+                      >
+                        <MoreVertical size={28} />
+                      </button>
+                    </div>
+
+                    {isMenuOpen && (
+                      <div className="origin-top-right absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-white dark:bg-slate-800 ring-1 ring-black ring-opacity-5 focus:outline-none z-10">
+                        <div className="py-1" role="menu">
+                          <button
+                            onClick={() => {
+                              fileInputRef.current?.click();
+                              setIsMenuOpen(false);
+                            }}
+                            className="w-full text-left flex items-center gap-3 px-4 py-2 text-sm text-gray-800 hover:bg-purple-200 dark:text-gray-100 dark:hover:bg-purple-700"
+                          >
+                            <Upload size={16} />
+                            <span>Upload Gambar</span>
+                          </button>
+                          <button
+                            onClick={() => {
+                              addNewTier();
+                              setIsMenuOpen(false);
+                            }}
+                            className="w-full text-left flex items-center gap-3 px-4 py-2 text-sm text-gray-800 hover:bg-blue-200 dark:text-gray-100 dark:hover:bg-blue-700"
+                          >
+                            <Plus size={16} />
+                            <span>Tambah Tier</span>
+                          </button>
+                          <button
+                            onClick={() => {
+                              clearAll();
+                              setIsMenuOpen(false);
+                            }}
+                            className="w-full text-left flex items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-200 dark:text-red-300 dark:hover:bg-red-700 dark:hover:text-white"
+                          >
+                            <Trash2 size={16} />
+                            <span>Hapus Semua</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <p className="text-purple-800 dark:text-purple-200 mt-2">
+                  Buat tier list custom dengan drag & drop!
+                </p>
+              </div>
+
+              <div className="space-y-2 mb-6">
+                {tiers.map((tier) => (
+                  <div key={tier.id} className="flex gap-2">
+                    <div className="flex gap-1 items-center">
+                      <input
+                        type="text"
+                        value={tier.label}
+                        onChange={(e) =>
+                          updateTierLabel(tier.id, e.target.value)
+                        }
+                        className="text-center text-2xl font-bold px-2 py-4 rounded-lg border-2 border-black/30 bg-black/5 text-black focus:outline-none focus:border-purple-600 min-w-32 dark:border-white/30 dark:bg-white/10 dark:text-white dark:focus:border-purple-400"
+                        style={{ backgroundColor: tier.color }}
+                      />
+
+                      <div className="flex flex-col gap-1">
+                        <div className="relative">
+                          <button className="w-8 h-8 flex items-center justify-center p-2 rounded transition-colors bg-gray-300/80 hover:bg-gray-400 text-black dark:bg-gray-500/80 dark:hover:bg-gray-600 dark:text-white">
+                            <Pencil size={16} />
+                          </button>
+                          <input
+                            type="color"
+                            value={tier.color}
+                            onChange={(e) =>
+                              updateTierColor(tier.id, e.target.value)
+                            }
+                            className="absolute top-0 left-0 w-8 h-8 opacity-0 cursor-pointer"
+                          />
+                        </div>
+
+                        <button
+                          onClick={() => deleteTier(tier.id)}
+                          className="w-8 h-8 flex items-center justify-center p-2 rounded transition-colors bg-red-300/80 hover:bg-red-400 text-black dark:bg-red-500/80 dark:hover:bg-red-600 dark:text-white"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div
+                      onDragOver={handleDragOver}
+                      onDrop={() => handleDrop(tier.id)}
+                      className="flex-1 min-h-[120px] rounded-lg p-3 flex flex-wrap gap-3 items-center border-2 border-dashed transition-colors bg-black/5 border-black/20 hover:border-purple-600/50 dark:bg-white/5 dark:border-white/20 dark:hover:border-purple-400/50"
+                    >
+                      {tier.items.map((item) => (
+                        <div
+                          key={item.id}
+                          draggable
+                          onDragStart={() => handleDragStart(item, tier.id)}
+                          className="relative group cursor-move"
+                        >
+                          <img
+                            src={item.imageUrl}
+                            alt="Tier item"
+                            className={`w-24 h-24 object-cover rounded-lg border-2 shadow-lg transition-all duration-200 border-black/30 dark:border-white/30 ${
+                              draggedItem?.id === item.id
+                                ? "opacity-75 scale-110 shadow-2xl -rotate-6"
+                                : "hover:scale-105"
+                            }`}
+                          />
+                          <button
+                            onClick={() => deleteItem(item.id, tier.id)}
+                            className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                          >
+                            <Trash2 size={12} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="backdrop-blur-lg rounded-xl p-6 border bg-black/5 border-black/20 dark:bg-white/10 dark:border-white/20">
+                <h2 className="text-2xl font-bold mb-4 flex items-center gap-2 text-black dark:text-white">
+                  <GripVertical size={24} />
+                  Item Belum Diranking
+                </h2>
+                <div
+                  onDragOver={handleDragOver}
+                  onDrop={() => handleDrop("unranked")}
+                  className="min-h-[150px] rounded-lg p-4 flex flex-wrap gap-3 border-2 border-dashed bg-black/5 border-black/20 dark:bg-white/5 dark:border-white/20"
+                >
+                  {unrankedItems.length === 0 ? (
+                    <p className="text-purple-800 dark:text-purple-200 text-center w-full py-8">
+                      Upload gambar untuk memulai atau drag item kesini
+                    </p>
+                  ) : (
+                    unrankedItems.map((item) => (
+                      <div
+                        key={item.id}
+                        draggable
+                        onDragStart={() => handleDragStart(item, "unranked")}
+                        className="relative group cursor-move"
+                      >
+                        <img
+                          src={item.imageUrl}
+                          alt="Unranked item"
+                          className={`w-24 h-24 object-cover rounded-lg border-2 shadow-lg transition-all duration-200 border-black/30 dark:border-white/30 ${
+                            draggedItem?.id === item.id
+                              ? "opacity-75 scale-110 shadow-2xl -rotate-6"
+                              : "hover:scale-105"
+                          }`}
+                        />
+                        <button
+                          onClick={() => deleteItem(item.id, "unranked")}
+                          className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          <Trash2 size={12} />
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      ReactDOM.render(<TierListMaker />, document.getElementById("root"));
+    </script>
+  </body>
+</html>
